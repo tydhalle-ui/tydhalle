@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>祭祀 · 万物有灵 — Halle</title>
+<style>
+/* ── reset ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; background:#111; }
+body { font-family: 'Georgia', 'STSong', 'SimSun', serif; color:#fff; }
+
+/* ── palette ── */
+:root {
+  --red:  #C0392B;
+  --gold: #D4AF37;
+  --dark: #181818;
+  --card: #242424;
+  --grey: #aaa;
+  --dim:  #555;
+}
+
+/* ══════════════ DECK ══════════════ */
+.deck { position:relative; width:100vw; height:100vh; }
+
+.slide {
+  position:absolute; inset:0;
+  display:flex;
+  opacity:0;
+  transition:opacity .7s ease;
+  pointer-events:none;
+  background:#111;
+}
+.slide.active { opacity:1; pointer-events:all; }
+
+/* left red bar */
+.slide::before {
+  content:'';
+  position:absolute; left:0; top:0;
+  width:5px; height:100%;
+  background:var(--red);
+}
+
+/* ── columns ── */
+.left  { width:46%; padding:36px 36px 24px 48px; display:flex; flex-direction:column; position:relative; z-index:2; }
+.right { width:54%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+
+/* ── typography ── */
+.zh-title    { font-size:clamp(3.5rem,6vw,5.5rem); font-weight:700; letter-spacing:.2em; line-height:1; color:#fff; }
+.en-subtitle { font-size:clamp(1.05rem,1.45vw,1.35rem); color:var(--gold); margin-top:10px; letter-spacing:.05em; }
+.divider     { height:1px; background:linear-gradient(to right,var(--gold),transparent); margin:14px 0; opacity:.5; }
+
+/* ── cards ── */
+.card {
+  background:var(--card);
+  border:1px solid var(--red);
+  border-radius:4px;
+  padding:12px 16px;
+  margin-bottom:10px;
+}
+.card-tag  { font-size:.88rem; color:var(--red); text-transform:uppercase; letter-spacing:.1em; margin-bottom:5px; }
+.card-body { font-size:1.05rem; color:#ccc; line-height:1.65; }
+.card-body strong { color:#fff; }
+
+/* ── insight block ── */
+.insight-label { font-size:1.18rem; font-weight:700; color:var(--red); margin-top:8px; }
+.insight-text  { font-size:1.05rem; font-style:italic; color:#bbb; margin-top:4px; line-height:1.65; }
+
+/* ── quote ── */
+.quote {
+  margin-top:auto;
+  padding-top:14px;
+  border-top:1px solid rgba(212,175,55,.25);
+}
+.quote p      { font-size:1.1rem; font-style:italic; color:#ddd; line-height:1.8; }
+.quote .attr  { font-size:.88rem; color:var(--dim); margin-top:5px; font-style:normal; }
+
+/* ── footer ── */
+.foot { font-size:.72rem; color:var(--dim); letter-spacing:.08em; margin-top:10px; }
+
+/* ── bullet rows ── */
+.bullet-row { display:flex; align-items:baseline; gap:14px; margin-bottom:16px; }
+.b-label    { font-size:1.05rem; font-weight:700; color:var(--red); min-width:155px; }
+.b-desc     { font-size:1.0rem; color:#999; line-height:1.5; }
+
+/* ══════════════ SLIDE 1 — INCENSE VISUAL ══════════════ */
+.altar { position:relative; width:88%; height:82%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+
+/* glow pool */
+.glow-pool {
+  position:absolute; bottom:40px;
+  width:280px; height:200px;
+  background:radial-gradient(ellipse at center bottom,rgba(212,175,55,.07) 0%,transparent 65%);
+}
+
+/* smoke */
+.smokes { position:absolute; bottom:155px; display:flex; gap:26px; }
+
+@keyframes sr { 0%{transform:translateY(0) scaleX(1);opacity:.55} 100%{transform:translateY(-200px) scaleX(.4);opacity:0} }
+@keyframes sd { 0%{transform:translateY(0) scaleX(1);opacity:.45} 100%{transform:translateY(-190px) scaleX(.5) translateX(14px);opacity:0} }
+
+.s { width:3px; border-radius:40px; background:linear-gradient(to top,rgba(230,200,140,.7),transparent); animation:sr 3.2s ease-out infinite; }
+.s::after { content:''; position:absolute; top:0; left:-8px; width:18px; height:90px; background:radial-gradient(ellipse,rgba(200,175,130,.12) 0%,transparent 70%); border-radius:50%; animation:sd 3.2s ease-out infinite; }
+.s:nth-child(1){ height:60px; }
+.s:nth-child(2){ height:52px; animation-delay:.9s; } .s:nth-child(2)::after{ animation-delay:.9s; }
+.s:nth-child(3){ height:56px; animation-delay:1.8s; } .s:nth-child(3)::after{ animation-delay:1.8s; }
+
+/* sticks */
+.sticks { position:absolute; bottom:78px; display:flex; gap:12px; align-items:flex-end; }
+.stick  { width:3px; border-radius:2px; background:linear-gradient(to top,#7a3010,#c89040); position:relative; }
+.tip    { width:6px; height:6px; background:#ff5500; border-radius:50%; position:absolute; top:-3px; left:-1.5px; animation:glow 1.6s ease-in-out infinite alternate; }
+@keyframes glow {
+  from { box-shadow:0 0 4px #ff5500,0 0 10px rgba(255,80,0,.4); }
+  to   { box-shadow:0 0 9px #ff8800,0 0 20px rgba(255,130,0,.6); }
+}
+
+/* platform */
+.platform {
+  position:absolute; bottom:58px;
+  width:220px; height:14px;
+  background:linear-gradient(to bottom,#5c3a18,#3a200e);
+  border-radius:4px 4px 0 0;
+  box-shadow:0 4px 24px rgba(0,0,0,.6);
+}
+
+/* bowls */
+.bowls { position:absolute; bottom:72px; display:flex; gap:22px; align-items:flex-end; }
+.bowl  { width:38px; height:22px; background:linear-gradient(to bottom,#d4af37,#8b7030); border-radius:50% 50% 40% 40%; }
+.bowl::before { content:''; position:absolute; top:4px; left:4px; right:4px; height:7px; background:rgba(255,255,255,.12); border-radius:50%; }
+
+.alt-cap { position:absolute; bottom:14px; font-size:.72rem; color:#444; font-style:italic; letter-spacing:.05em; text-align:center; }
+
+/* ══════════════ SLIDE 2 — SPIRIT VISUAL ══════════════ */
+.spirit { position:relative; width:90%; height:88%; display:flex; align-items:center; justify-content:center; }
+
+@keyframes ring { 0%{transform:scale(.25);opacity:.7} 100%{transform:scale(2.8);opacity:0} }
+.ring { position:absolute; width:110px; height:110px; border-radius:50%; border:1px solid rgba(192,57,43,.45); animation:ring 3.6s ease-out infinite; }
+.ring:nth-child(2){ animation-delay:1.2s; border-color:rgba(212,175,55,.3); }
+.ring:nth-child(3){ animation-delay:2.4s; border-color:rgba(255,255,255,.12); }
+
+@keyframes pulse {
+  from{ text-shadow:0 0 30px rgba(212,175,55,.35),0 0 70px rgba(192,57,43,.15); }
+  to  { text-shadow:0 0 55px rgba(212,175,55,.65),0 0 110px rgba(192,57,43,.3); }
+}
+.ling { font-size:clamp(7rem,13vw,11rem); font-weight:700; z-index:2; animation:pulse 4s ease-in-out infinite alternate; color:#fff; }
+
+/* ══════════════ DECO BG CHAR ══════════════ */
+.deco { position:absolute; font-size:clamp(10rem,20vw,18rem); font-weight:700; color:rgba(255,255,255,.025); pointer-events:none; user-select:none; right:10px; bottom:-20px; }
+
+/* ══════════════ NAV ══════════════ */
+.nav { position:fixed; bottom:24px; right:32px; display:flex; gap:10px; z-index:200; }
+.nav-btn {
+  width:38px; height:38px;
+  border:1px solid rgba(212,175,55,.35);
+  background:rgba(0,0,0,.55);
+  color:var(--gold); font-size:1rem;
+  cursor:pointer; border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.nav-btn:hover { background:rgba(212,175,55,.15); border-color:var(--gold); }
+
+.dots { position:fixed; bottom:32px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:200; }
+.dot  { width:6px; height:6px; border-radius:50%; background:#333; transition:background .3s; }
+.dot.on { background:var(--gold); }
+
+/* ── hint ── */
+.hint { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); font-size:.65rem; color:#333; letter-spacing:.08em; z-index:200; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ══════════════════════════════ SLIDE 1 ══════════════════════════════ -->
+<div class="slide active" id="s1">
+
+  <div class="left">
+    <div class="zh-title">祭  祀</div>
+    <div class="en-subtitle">Jì sì &nbsp;·&nbsp; The Ritual of Presence</div>
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-tag">Contemporary Example</div>
+      <div class="card-body">
+        <strong>Qingming Festival · 清明节</strong><br>
+        100 M+ people travel to ancestral graves every April<br>
+        — one of the largest annual migrations on earth
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-tag">What People Bring</div>
+      <div class="card-body">
+        Food &nbsp;·&nbsp; Incense &nbsp;·&nbsp; Paper offerings &nbsp;·&nbsp; Favourite dishes<br>
+        Updates on family news — exam grades, new marriages
+      </div>
+    </div>
+
+    <div class="insight-label">NOT a farewell ceremony.</div>
+    <div class="insight-text">We are hosting a dinner.<br>Ancestors are still our guests.</div>
+
+    <div class="quote">
+      <p>"Tell grandpa what grade you got."</p>
+      <div class="attr">— a grandmother's instruction before grave-sweeping</div>
+    </div>
+
+    <div class="foot">Contemporary Example &nbsp;·&nbsp; Oral Test — Halle</div>
+  </div>
+
+  <div class="right">
+    <div class="altar">
+      <div class="glow-pool"></div>
+
+      <div class="smokes">
+        <div class="s"></div>
+        <div class="s"></div>
+        <div class="s"></div>
+      </div>
+
+      <div class="sticks">
+        <div class="stick" style="height:108px"><div class="tip"></div></div>
+        <div class="stick" style="height:122px"><div class="tip"></div></div>
+        <div class="stick" style="height:100px"><div class="tip"></div></div>
+      </div>
+
+      <div class="bowls">
+        <div class="bowl"></div>
+        <div class="bowl" style="width:46px;height:26px"></div>
+        <div class="bowl"></div>
+      </div>
+
+      <div class="platform"></div>
+      <div class="alt-cap">香烟升起 &nbsp;·&nbsp; incense rising toward the unseen</div>
+    </div>
+    <div class="deco">魂</div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════ SLIDE 2 ══════════════════════════════ -->
+<div class="slide" id="s2">
+
+  <div class="left">
+    <div class="zh-title" style="font-size:clamp(3rem,5.2vw,4.5rem);letter-spacing:.18em">万物有灵</div>
+    <div class="en-subtitle">Wàn wù yǒu líng &nbsp;·&nbsp; Everything Has a Soul</div>
+    <div class="divider"></div>
+
+    <div class="bullet-row">
+      <span class="b-label">5,000 + years</span>
+      <span class="b-desc">traced to China's earliest civilisations</span>
+    </div>
+    <div class="bullet-row">
+      <span class="b-label">No hard line</span>
+      <span class="b-desc">between the living and the dead</span>
+    </div>
+    <div class="bullet-row">
+      <span class="b-label">Smoke = message</span>
+      <span class="b-desc">incense carries words across the boundary</span>
+    </div>
+    <div class="bullet-row">
+      <span class="b-label">Food = bridge</span>
+      <span class="b-desc">a meal is a handshake across time</span>
+    </div>
+    <div class="bullet-row">
+      <span class="b-label">祭祀 = proof</span>
+      <span class="b-desc">a 5,000-year-old belief made into action</span>
+    </div>
+
+    <div class="divider" style="margin-top:auto"></div>
+
+    <div class="quote">
+      <p>"The dead are not gone.<br>The world is listening."</p>
+    </div>
+
+    <div class="foot">Cultural Concept &nbsp;·&nbsp; 万物有灵 &nbsp;·&nbsp; Oral Test — Halle</div>
+  </div>
+
+  <div class="right">
+    <div class="spirit">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ling">灵</div>
+    </div>
+    <div class="deco">魂</div>
+  </div>
+
+</div>
+</div>
+
+<!-- ── navigation ── -->
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">&#8592;</button>
+  <button class="nav-btn" onclick="go(1)">&#8594;</button>
+</div>
+<div class="dots">
+  <div class="dot on"  id="d0"></div>
+  <div class="dot"     id="d1"></div>
+</div>
+<div class="hint">← → or click buttons to navigate</div>
+
+<script>
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots   = [document.getElementById('d0'), document.getElementById('d1')];
+
+  function go(dir) {
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('on');
+    cur = (cur + dir + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    dots[cur].classList.add('on');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+</script>
+</body>
+</html>
